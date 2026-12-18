@@ -16,14 +16,23 @@ class MultiHeadAttention(nn.Module): #Multihead attention module.
         super().__init__()
         assert d_model % num_heads == 0, "d_model must be divisible by num_heads"
         self.num_heads = num_heads
-        self.d_model = d_model
-        self.d_k = d_model // num_heads
-        self.W_q = nn.Linear(d_model, d_model, bias=bias)
+        self.d_model = d_model #dimension of each token vector
+        self.d_k = d_model // num_heads #dimension of each head vector
+        self.W_q = nn.Linear(d_model, d_model, bias=bias) #query projection matrix (Does for ALL heads at once)
         self.W_k = nn.Linear(d_model, d_model, bias=bias)
         self.W_v = nn.Linear(d_model, d_model, bias=bias)
         self.W_o = nn.Linear(d_model, d_model, bias=bias)
-        
 
+    def split_heads(self, x):
+        
+        
+    def forward(self, x, mask=None):
+        query = self.W_q(x)
+        key = self.W_k(x)
+        value = self.W_v(x)
+
+
+        
 
 
 
