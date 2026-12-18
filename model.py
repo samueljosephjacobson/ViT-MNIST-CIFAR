@@ -8,7 +8,7 @@ def scaled_dot_product_attention(query, key, value, mask=None):
          scores = scores.masked_fill(~mask, float("-inf")) # Applies mask to the scores. note: fully masked row results in NaN values in the softmax output.
     attention_weights = torch.softmax(scores, dim=-1) # Applies softmax to scores to get attention weights
     output = attention_weights @ value # Computes weighted sum of value. Does not update or project the value up.
-    return output
+    return output, attention_weights # Attention_weights has shape (..., seq_len_q, seq_len_k) and output has shape (..., seq_len_q, d_v))
 
 
 class MultiHeadAttention(nn.Module): #Multihead attention module.
@@ -33,11 +33,11 @@ class MultiHeadAttention(nn.Module): #Multihead attention module.
         return X.transpose(1, 2).reshape(X.shape[0], X.shape[2], -1)
 
     def forward(self, X, mask=None):
-        q = self.split_heads(self.W_q(X), self.num_heads)
+        q = self.split_heads(self.W_q(X), self.num_heads) #Caclulates query, key, and value vectors by applying matricies W_q, W_k, and W_v to input tensor X. Then splits the heads.
         k = self.split_heads(self.W_k(X), self.num_heads)
         v = self.split_heads(self.W_v(X), self.num_heads)
-        Y = scaled_dot_product_attention(q, k, v, mask)
-        return self.W_o(self.merge_heads(Y))
+        Y, attention_weights = scaled_dot_product_attention(q, k, v, mask) #Caculates the attention output Y by applying scaled dot product
+        return self.W_o(self.merge_heads(Y)), attention_weights # Merges the heads back together and applies the output projection matrix.
 
         
 
