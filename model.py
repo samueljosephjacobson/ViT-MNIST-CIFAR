@@ -1,6 +1,7 @@
 import torch
 import torch.nn as nn
 
+
 def scaled_dot_product_attention(query, key, value, mask=None):
     scores = query @ key.transpose(-1, -2) / (query.shape[-1] ** 0.5) #Computes the dot product between query and key 
     if mask is not None:
@@ -23,14 +24,20 @@ class MultiHeadAttention(nn.Module): #Multihead attention module.
         self.W_v = nn.Linear(d_model, d_model, bias=bias)
         self.W_o = nn.Linear(d_model, d_model, bias=bias)
 
-    def split_heads(self, x):
-        
-        
-    def forward(self, x, mask=None):
-        query = self.W_q(x)
-        key = self.W_k(x)
-        value = self.W_v(x)
+    def split_heads(self, X, num_heads):
+        return X.reshape(X.shape[0], X.shape[1], num_heads, self.d_k).transpose(1, 2)
+        #Reshapes and transposes input tensor X to seperate heads. X has (batch, num_heads, #tokens, d_k))
+        #Transpose is done after reshape splits last dimension into num_heads and d_k. 
 
+    def merge_heads(self, X):
+        return X.transpose(1, 2).reshape(X.shape[0], X.shape[2], -1)
+
+    def forward(self, X, mask=None):
+        q = self.split_heads(self.W_q(X), self.num_heads)
+        k = self.split_heads(self.W_k(X), self.num_heads)
+        v = self.split_heads(self.W_v(X), self.num_heads)
+        Y = scaled_dot_product_attention(q, k, v, mask)
+        return self.W_o(self.merge_heads(Y))
 
         
 
