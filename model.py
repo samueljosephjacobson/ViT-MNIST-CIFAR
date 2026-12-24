@@ -26,12 +26,12 @@ class MultiHeadAttention(nn.Module): #Multihead attention module.
 
     def split_heads(self, X, num_heads):
         return X.reshape(X.shape[0], X.shape[1], num_heads, self.d_k).transpose(1, 2)
-        #Reshapes and transposes input tensor X to seperate heads. X has (batch, num_heads, #tokens, d_k))
+        #Reshapes and transposes input tensor X to seperate heads. X has (batch, #tokens, dim_model) -> (batch, num_heads, #tokens, d_k))
         #Transpose is done after reshape splits last dimension into num_heads and d_k. 
 
     def merge_heads(self, X):
         return X.transpose(1, 2).reshape(X.shape[0], X.shape[2], -1)
-
+        #Merges the heads back together so calculations can be done in parallel.
     def forward(self, X, mask=None):
         q = self.split_heads(self.W_q(X), self.num_heads) #Caclulates query, key, and value vectors by applying matricies W_q, W_k, and W_v to input tensor X. Then splits the heads.
         k = self.split_heads(self.W_k(X), self.num_heads)
@@ -39,9 +39,21 @@ class MultiHeadAttention(nn.Module): #Multihead attention module.
         Y, attention_weights = scaled_dot_product_attention(q, k, v, mask) #Caculates the attention output Y by applying scaled dot product
         return self.W_o(self.merge_heads(Y)), attention_weights # Merges the heads back together and applies the output projection matrix.
 
-        
+class TransformerBlock(nn.Module): #Transformer block. Contains MultiHeadAttention and Feed Forward Layers.        
 
+    def __init__(self, d_model, num_heads, *, dropout=0):
+        super().__init__()
+        self.attention = MultiHeadAttention(d_model, num_heads) #mutlihead attention layer
+        self.norm1 = nn.LayerNorm(d_model) #Layer normalization after attention layer but before residual connection.
+        self.norm2 = nn.LayerNorm(d_model) #Layer normalization after feed forward layer but before residual connection.
+        self.ffl = nn.Sequential( #Feed forward layer.
+            nn.Linear(d_model, d_model * 4),
+            nn.GELU(),
+            nn.Linear(d_model * 4, d_model),
+        )
+        self.dropout = nn.Dropout(dropout) #Optional dropout layer.
 
+    
 
     
 
