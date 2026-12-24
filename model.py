@@ -55,7 +55,8 @@ class TransformerBlock(nn.Module): #Transformer block. Contains MultiHeadAttenti
 
     def forward(self, X, mask=None):
         Y = self.norm1(X) # Applies Layer normalization before attention layer.
-        X, attention_weights = X + self.dropout(self.attention(Y, mask)) #Applies multihead attention and adds the residual. Dropout is applied to the attention output
+        Y, attention_weights = self.attention(Y, mask)
+        X = X + self.dropout(Y) #Applies multihead attention and adds the residual. Dropout is applied to the attention output
         Y = self.norm2(X) # Applies layer normalization before ffl
         X = X + self.dropout(self.ffl(Y)) #applies ffl and adds the residual. Dropout is applied to the ffl output
         return X, attention_weights
