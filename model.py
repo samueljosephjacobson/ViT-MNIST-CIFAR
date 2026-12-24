@@ -44,8 +44,8 @@ class TransformerBlock(nn.Module): #Transformer block. Contains MultiHeadAttenti
     def __init__(self, d_model, num_heads, *, dropout=0):
         super().__init__()
         self.attention = MultiHeadAttention(d_model, num_heads) #mutlihead attention layer
-        self.norm1 = nn.LayerNorm(d_model) #Layer normalization after attention layer but before residual connection.
-        self.norm2 = nn.LayerNorm(d_model) #Layer normalization after feed forward layer but before residual connection.
+        self.norm1 = nn.LayerNorm(d_model) #Layer normalization before attention layer
+        self.norm2 = nn.LayerNorm(d_model) #Layer normalization before feed forward layer
         self.ffl = nn.Sequential( #Feed forward layer.
             nn.Linear(d_model, d_model * 4),
             nn.GELU(),
@@ -53,6 +53,12 @@ class TransformerBlock(nn.Module): #Transformer block. Contains MultiHeadAttenti
         )
         self.dropout = nn.Dropout(dropout) #Optional dropout layer.
 
+    def forward(self, X, mask=None):
+        Y = self.norm1(X) # Applies Layer normalization before attention layer.
+        X, attention_weights = X + self.dropout(self.attention(Y, mask)) #Applies multihead attention and adds the residual. Dropout is applied to the attention output
+        Y = self.norm2(X) # Applies layer normalization before ffl
+        X = X + self.dropout(self.ffl(Y)) #applies ffl and adds the residual. Dropout is applied to the ffl output
+        return X, attention_weights
     
 
     
