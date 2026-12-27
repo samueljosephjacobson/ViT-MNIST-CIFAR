@@ -63,11 +63,11 @@ class TransformerBlock(nn.Module): #Transformer block. Contains MultiHeadAttenti
     
 class PatchEmbedding(nn.Module): #Patch embedding layer. converts images into a sequence of tokens for each patch.
     
-    def __init__(self, d_model, img_size = 96, patch_size = 16, num_hidden_channels = 3):
+    def __init__(self, d_model, img_size, patch_size, num_channels = 3):
         super().__init__()
         assert img_size % patch_size == 0, "Image size must be divisible by patch size"
         self.num_patches = (img_size // patch_size) ** 2 #Calculates the number of patches or tokens - 1.
-        self.conv = nn.Conv2d(num_hidden_channels, d_model, kernel_size=patch_size, stride=patch_size) #Convolutional layer to extract patches from the layer. Each patch is flattened and each color channel is projected into d_model dimensions.
+        self.conv = nn.Conv2d(num_channels, d_model, kernel_size=patch_size, stride=patch_size) #Convolutional layer to extract patches from the layer. Each patch is flattened and each color channel is projected into d_model dimensions.
 
     def forward(self, X):
         X = self.conv(X).flatten(2).transpose(1, 2) #Applies connvolution to extract patches.
@@ -76,10 +76,10 @@ class PatchEmbedding(nn.Module): #Patch embedding layer. converts images into a 
 
 class VisionTransformer(nn.Module): #Vision transformer model.
 
-    def __init__(self, *, img_size=96, patch_size=16, d_model, num_heads, num_blocks, 
-                 blk_dropout=0, emb_dropout=0, num_classes=10, num_hidden_channels=3):
+    def __init__(self, *, img_size, patch_size, d_model, num_heads, num_blocks, 
+                 blk_dropout=0, emb_dropout=0, num_classes=10, num_channels=3):
         super().__init__()
-        self.patch_embedding = PatchEmbedding(d_model, img_size, patch_size, num_hidden_channels) #Patch embedding layer
+        self.patch_embedding = PatchEmbedding(d_model, img_size, patch_size, num_channels) #Patch embedding layer
         self.cls_token = nn.Parameter(torch.zeros(1, 1, d_model)) #Learnable class token
         num_tokens = self.patch_embedding.num_patches + 1 #Number of tokens is number of patches + 1 for the CLS token
         self.pos_embedding = nn.Parameter(torch.randn(1, num_tokens, d_model) * 0.02) #Learnable positional embedding. Initlialized with a small random value.
@@ -91,4 +91,3 @@ class VisionTransformer(nn.Module): #Vision transformer model.
             nn.LayerNorm(d_model),
             nn.Linear(d_model, num_classes)
         )
-        
