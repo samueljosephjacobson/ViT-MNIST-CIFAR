@@ -74,4 +74,21 @@ class PatchEmbedding(nn.Module): #Patch embedding layer. converts images into a 
         # (batch, c, h, w) -> (batch, d_model, num_patches) -> (batch, num_patches, d_model)
         return X
 
+class VisionTransformer(nn.Module): #Vision transformer model.
 
+    def __init__(self, *, img_size=96, patch_size=16, d_model, num_heads, num_blocks, 
+                 blk_dropout=0, emb_dropout=0, num_classes=10, num_hidden_channels=3):
+        super().__init__()
+        self.patch_embedding = PatchEmbedding(d_model, img_size, patch_size, num_hidden_channels) #Patch embedding layer
+        self.cls_token = nn.Parameter(torch.zeros(1, 1, d_model)) #Learnable class token
+        num_tokens = self.patch_embedding.num_patches + 1 #Number of tokens is number of patches + 1 for the CLS token
+        self.pos_embedding = nn.Parameter(torch.randn(1, num_tokens, d_model) * 0.02) #Learnable positional embedding. Initlialized with a small random value.
+        self.dropout = nn.Dropout(emb_dropout) #Dropout layer for embeddings
+        self.blocks = nn.ModuleList([ #Builds a list of transformer blocks. Each containning multihead attention and ffl.
+            TransformerBlock(d_model, num_heads, dropout=blk_dropout) for _ in range(num_blocks)
+        ])
+        self.head = nn.Sequential(
+            nn.LayerNorm(d_model),
+            nn.Linear(d_model, num_classes)
+        )
+        
