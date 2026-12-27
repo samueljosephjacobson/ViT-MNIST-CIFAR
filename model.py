@@ -61,7 +61,17 @@ class TransformerBlock(nn.Module): #Transformer block. Contains MultiHeadAttenti
         X = X + self.dropout(self.ffl(Y)) #applies ffl and adds the residual. Dropout is applied to the ffl output
         return X, attention_weights
     
-
+class PatchEmbedding(nn.Module): #Patch embedding layer. converts images into a sequence of tokens for each patch.
     
+    def __init__(self, d_model, img_size = 96, patch_size = 16, num_hidden_channels = 3):
+        super().__init__()
+        assert img_size % patch_size == 0, "Image size must be divisible by patch size"
+        self.num_patches = (img_size // patch_size) ** 2 #Calculates the number of patches or tokens - 1.
+        self.conv = nn.Conv2d(num_hidden_channels, d_model, kernel_size=patch_size, stride=patch_size) #Convolutional layer to extract patches from the layer. Each patch is flattened and each color channel is projected into d_model dimensions.
+
+    def forward(self, X):
+        X = self.conv(X).flatten(2).transpose(1, 2) #Applies connvolution to extract patches.
+        # (batch, c, h, w) -> (batch, d_model, num_patches) -> (batch, num_patches, d_model)
+        return X
 
 
