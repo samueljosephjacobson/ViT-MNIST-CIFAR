@@ -87,7 +87,18 @@ class VisionTransformer(nn.Module): #Vision transformer model.
         self.blocks = nn.ModuleList([ #Builds a list of transformer blocks. Each containning multihead attention and ffl.
             TransformerBlock(d_model, num_heads, dropout=blk_dropout) for _ in range(num_blocks)
         ])
-        self.head = nn.Sequential(
+        self.head = nn.Sequential( # Final linear head for classification, normalizing CLS token and then linear layer for final output.
             nn.LayerNorm(d_model),
             nn.Linear(d_model, num_classes)
         )
+
+    def forward(self, X):
+        X = self.patch_embedding(X) # (Batch, patches/tokens - 1, d_model)
+        cls = self.cls_token.expand(X.shape[0], -1, -1) #Expands CLS token so it can be used in cat (cat dosent brodcast)
+        X = self.dropout(torch.cat((cls, X), 1) + self.pos_embedding) #Adds CLS token as the first one in tensor
+        attention_weights = [] # Creates an empty list for the attention weights of each block
+        for block in self.blocks: #Goes through each block in the self.blocks list
+            X, MHA_weights = block(X)
+            attention_weights.append(MHA_weights)
+        return self.head(X[:, 0, :]), attention_weights
+
