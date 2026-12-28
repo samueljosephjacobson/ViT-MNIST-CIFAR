@@ -8,7 +8,7 @@ import torchmetrics
 from model import VisionTransformer
 
 # Choose what dataset to use for VisionTransformer
-ViT_dataset = "MNIST"
+ViT_dataset = "CIFAR"
 
 # Dictionary for settings of each dataset for model.
 config = {
@@ -26,8 +26,8 @@ config = {
 }
 
 # Creates datasets based on ViT_dataset, with a folder name for the dataset name.
-fulltrain_dataset = config[ViT_dataset]["dataset"](ViT_dataset, train = True, download = True, transform = transforms.ToTensor())
-test_dataset = config[ViT_dataset]["dataset"](ViT_dataset, train = False, download = True, transform = transforms.ToTensor())
+fulltrain_dataset = config[ViT_dataset]["data"](ViT_dataset, train = True, download = True, transform = transforms.ToTensor())
+test_dataset = config[ViT_dataset]["data"](ViT_dataset, train = False, download = True, transform = transforms.ToTensor())
 train_dataset, val_dataset = random_split(fulltrain_dataset, [config[ViT_dataset]["train_split"], config[ViT_dataset]["val_split"]], generator=torch.Generator().manual_seed(20))
 
 #Dataloaders for datasets
