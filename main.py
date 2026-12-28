@@ -18,6 +18,7 @@ overfit_test = False
 #Hyperparameters
 learning_rate = 0.001
 decay_adamw = 0.05
+num_epochs = 20
 
 
 # Dictionary for settings of each dataset for model.
@@ -81,3 +82,44 @@ if overfit_test:
         optimizer.zero_grad()
         if epoch % 50 == 0: print(f"The loss is {loss:.4f}") 
     raise SystemExit("Overfit Test Completed")
+
+# Accuracy Data
+best_accuracy = 0
+train_loss_list = []
+val_loss_list = []
+val_accuracy_list = []
+metric = torchmetrics.Accuracy(task='multiclass', num_classes=10)
+
+# Epoch loop
+for epoch in range(num_epochs):
+    
+    # Training Loop
+    ViT.train()
+    training_loss = 0.0
+    for images, labels in train_loader:
+        output = ViT(images)
+        loss = criterion(output[0], labels)
+        loss.backward()
+        optimizer.step()
+        optimizer.zero_grad()
+        training_loss += loss.item()
+
+    train_loss = training_loss / len(train_loader)
+    train_loss_list.append(train_loss)
+
+    # Validation Loop
+    ViT.eval()
+    validation_loss = 0
+    with torch.no_grad():
+        for images, labels in val_loader:
+            output = ViT(images)
+            loss = criterion(output[0], labels)
+            validation_loss += loss.item()
+            metric.update(output, labels)
+    val_loss = validation_loss / len(validation_loss) #val_loss is loss avg, validation_loss is total loss across whole epoch.
+    val_loss_list.append(val_loss)
+    val_accuracy = metric.compute()
+    val_accuracy_list.append(val_accuracy)
+    metric.reset()
+            
+
