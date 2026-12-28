@@ -47,6 +47,7 @@ cfg = config[ViT_dataset]
 
 if torch.cuda.is_available(): device = torch.device('cuda')
 else: device = torch.device('cpu')
+print(f"Using {device}")
 
 # Creates datasets based on ViT_dataset, with a folder name for the dataset name.
 fulltrain_dataset = cfg["data"](ViT_dataset, train = True, download = True, transform = transforms.ToTensor())
@@ -88,7 +89,7 @@ best_accuracy = 0
 train_loss_list = []
 val_loss_list = []
 val_accuracy_list = []
-metric = torchmetrics.Accuracy(task='multiclass', num_classes=10)
+metric = torchmetrics.Accuracy(task='multiclass', num_classes=10).to(device)
 
 # Epoch loop
 for epoch in range(num_epochs):
@@ -97,6 +98,8 @@ for epoch in range(num_epochs):
     ViT.train()
     training_loss = 0.0
     for images, labels in train_loader:
+        images.to(device)
+        labels.to(device)
         output = ViT(images)
         loss = criterion(output[0], labels)
         loss.backward()
@@ -112,14 +115,20 @@ for epoch in range(num_epochs):
     validation_loss = 0
     with torch.no_grad():
         for images, labels in val_loader:
+            images.to(device)
+            labels.to(device)
             output = ViT(images)
             loss = criterion(output[0], labels)
             validation_loss += loss.item()
-            metric.update(output, labels)
-    val_loss = validation_loss / len(validation_loss) #val_loss is loss avg, validation_loss is total loss across whole epoch.
+            metric.update(output[0], labels)
+    val_loss = validation_loss / len(val_loader) #val_loss is loss avg, validation_loss is total loss across whole epoch.
     val_loss_list.append(val_loss)
     val_accuracy = metric.compute()
-    val_accuracy_list.append(val_accuracy)
+    val_accuracy_list.append(val_accuracy.item())
     metric.reset()
-            
 
+    if best_accuracy < val_accuracy:
+        torch.save(ViT.state_dict(), f"vit_{ViT_dataset}.pt")
+        best_accuracy = val_accuracy
+            
+    print(f"train loss: {train_loss:.4f}, val loss: {val_loss:.4f}, val accuracy: {val_accuracy:.4f}")
