@@ -9,8 +9,13 @@ from model import VisionTransformer
 
 # Choose what dataset to use for VisionTransformer
 ViT_dataset = "MNIST"
-
 assert ((ViT_dataset == "MNIST") or (ViT_dataset == "CIFAR")), "Dataset must be CIFAR or MNIST"
+
+#Hyperparameters
+learning_rate = 0.001
+decay_adamw = 0.05
+
+
 # Dictionary for settings of each dataset for model.
 config = {
     "MNIST": {
@@ -52,3 +57,7 @@ test_loader = DataLoader(test_dataset, batch_size = 100, shuffle=False)
 torch.manual_seed(30)
 ViT = VisionTransformer(img_size=cfg["img_size"], patch_size=cfg["patch_size"],d_model=256, num_heads=8, 
 num_blocks=6, blk_dropout=0.1, emb_dropout=0.1, num_channels=cfg["num_channels"]).to(device)
+
+# Loss Function and Optimizer
+criterion = nn.CrossEntropyLoss()
+optimizer = torch.optim.AdamW(lr=learning_rate, weight_decay=decay_adamw)
