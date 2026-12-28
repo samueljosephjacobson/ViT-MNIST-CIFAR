@@ -115,8 +115,8 @@ for epoch in range(num_epochs):
     validation_loss = 0
     with torch.no_grad():
         for images, labels in val_loader:
-            images.to(device)
-            labels.to(device)
+            images = images.to(device)
+            labels = labels.to(device)
             output = ViT(images)
             loss = criterion(output[0], labels)
             validation_loss += loss.item()
@@ -132,3 +132,14 @@ for epoch in range(num_epochs):
         best_accuracy = val_accuracy
             
     print(f"train loss: {train_loss:.4f}, val loss: {val_loss:.4f}, val accuracy: {val_accuracy:.4f}")
+
+#Testing Loop
+ViT.eval()
+with torch.no_grad()
+    for images, labels in test_loader:
+        images = images.to(device)
+        labels = labels.to(device)
+        output = ViT(images)
+        metric.update(output, labels)
+    test_accuracy = metric.compute()
+    metric.reset()
