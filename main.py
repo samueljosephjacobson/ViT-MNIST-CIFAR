@@ -11,6 +11,10 @@ from model import VisionTransformer
 ViT_dataset = "MNIST"
 assert ((ViT_dataset == "MNIST") or (ViT_dataset == "CIFAR")), "Dataset must be CIFAR or MNIST"
 
+# Overfit Test
+overfit_test = False
+
+
 #Hyperparameters
 learning_rate = 0.001
 decay_adamw = 0.05
@@ -61,3 +65,19 @@ num_blocks=6, blk_dropout=0.1, emb_dropout=0.1, num_channels=cfg["num_channels"]
 # Loss Function and Optimizer
 criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.AdamW(ViT.parameters(), lr=learning_rate, weight_decay=decay_adamw)
+
+# Overfit Test
+if overfit_test:
+    image, label = next(iter(train_loader))
+    image = image.to(device)
+    label = label.to(device)
+    ViT.train()
+    for epoch in range(500):
+        ViT.train()
+        output = ViT(image)
+        loss = criterion(output[0], label)
+        loss.backward()
+        optimizer.step()
+        optimizer.zero_grad()
+        if epoch % 50 == 0: print(f"The loss is {loss:.4f}") 
+    raise SystemExit("Overfit Test Completed")
