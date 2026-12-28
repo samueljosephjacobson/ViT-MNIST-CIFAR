@@ -3,8 +3,31 @@ import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, random_split
-import torchvision
+from torchvision import datasets, transforms
 import torchmetrics
 from model import VisionTransformer
 
+# Choose what dataset to use for VisionTransformer
+ViT_dataset = "MNIST"
 
+# Dictionary for settings of each dataset for model.
+config = {
+    "MNIST": {
+        "data": datasets.MNIST,
+        "train_split": 50000,
+        "val_split": 10000
+
+    },
+    "CIFAR": {
+        "data": datasets.CIFAR10,
+        "train_split": 40000,
+        "val_split": 10000
+    }
+}
+
+# Creates datasets based on ViT_dataset, with a folder name for the dataset name.
+fulltrain_dataset = config[ViT_dataset]["dataset"](ViT_dataset, train = True, download = True, transform = transforms.ToTensor())
+test_dataset = config[ViT_dataset]["dataset"](ViT_dataset, train = False, download = True, transform = transforms.ToTensor())
+train_dataset, val_dataset = random_split(fulltrain_dataset, [config[ViT_dataset]["train_split"], config[ViT_dataset]["val_split"]], generator=torch.Generator().manual_seed(20))
+
+#Dataloaders for datasets
