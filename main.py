@@ -19,7 +19,9 @@ overfit_test = False
 learning_rate = 0.001
 decay_adamw = 0.05
 num_epochs = 20
-
+dimension_model = 256
+heads = 6
+blocks = 6
 
 # Dictionary for settings of each dataset for model.
 config = {
@@ -61,8 +63,8 @@ test_loader = DataLoader(test_dataset, batch_size = 100, shuffle=False)
 
 #Model
 torch.manual_seed(30)
-ViT = VisionTransformer(img_size=cfg["img_size"], patch_size=cfg["patch_size"],d_model=256, num_heads=8, 
-num_blocks=6, blk_dropout=0.1, emb_dropout=0.1, num_channels=cfg["num_channels"]).to(device)
+ViT = VisionTransformer(img_size=cfg["img_size"], patch_size=cfg["patch_size"],d_model=dimension_model, num_heads=heads, 
+num_blocks=blocks, blk_dropout=0.1, emb_dropout=0.1, num_channels=cfg["num_channels"]).to(device)
 
 # Loss Function and Optimizer
 criterion = nn.CrossEntropyLoss()
@@ -98,8 +100,8 @@ for epoch in range(num_epochs):
     ViT.train()
     training_loss = 0.0
     for images, labels in train_loader:
-        images.to(device)
-        labels.to(device)
+        images = images.to(device)
+        lavels = labels.to(device)
         output = ViT(images)
         loss = criterion(output[0], labels)
         loss.backward()
@@ -134,12 +136,16 @@ for epoch in range(num_epochs):
     print(f"train loss: {train_loss:.4f}, val loss: {val_loss:.4f}, val accuracy: {val_accuracy:.4f}")
 
 #Testing Loop
+
+ViT.state_dict(torch.load(f"vit_{ViT_dataset}.pt", weights_only=True, map_location=device))
 ViT.eval()
-with torch.no_grad()
+with torch.no_grad():
     for images, labels in test_loader:
         images = images.to(device)
         labels = labels.to(device)
         output = ViT(images)
-        metric.update(output, labels)
+        metric.update(output[0], labels)
     test_accuracy = metric.compute()
     metric.reset()
+
+print(f"Test accuracy: {test_accuracy.item()}")
