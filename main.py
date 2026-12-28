@@ -25,6 +25,11 @@ config = {
     }
 }
 
+# Selecting Device for Model
+
+if torch.cuda.is_available(): device = torch.device('cuda')
+else: device = torch.device('cpu')
+
 # Creates datasets based on ViT_dataset, with a folder name for the dataset name.
 fulltrain_dataset = config[ViT_dataset]["data"](ViT_dataset, train = True, download = True, transform = transforms.ToTensor())
 test_dataset = config[ViT_dataset]["data"](ViT_dataset, train = False, download = True, transform = transforms.ToTensor())
