@@ -60,4 +60,4 @@ num_blocks=6, blk_dropout=0.1, emb_dropout=0.1, num_channels=cfg["num_channels"]
 
 # Loss Function and Optimizer
 criterion = nn.CrossEntropyLoss()
-optimizer = torch.optim.AdamW(lr=learning_rate, weight_decay=decay_adamw)
+optimizer = torch.optim.AdamW(ViT.parameters(), lr=learning_rate, weight_decay=decay_adamw)
