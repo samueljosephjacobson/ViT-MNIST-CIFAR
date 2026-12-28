@@ -31,3 +31,6 @@ test_dataset = config[ViT_dataset]["dataset"](ViT_dataset, train = False, downlo
 train_dataset, val_dataset = random_split(fulltrain_dataset, [config[ViT_dataset]["train_split"], config[ViT_dataset]["val_split"]], generator=torch.Generator().manual_seed(20))
 
 #Dataloaders for datasets
+train_loader = DataLoader(train_dataset, batch_size=100, shuffle=True)
+val_loader = DataLoader(val_dataset, batch_size = 100, shuffle=True)
+test_loader = DataLoader(test_dataset, batch_size = 100, shuffle=True)
