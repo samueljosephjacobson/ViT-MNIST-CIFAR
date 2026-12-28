@@ -20,7 +20,7 @@ learning_rate = 0.001
 decay_adamw = 0.05
 num_epochs = 20
 dimension_model = 256
-heads = 6
+heads = 8
 blocks = 6
 
 # Dictionary for settings of each dataset for model.
@@ -101,7 +101,7 @@ for epoch in range(num_epochs):
     training_loss = 0.0
     for images, labels in train_loader:
         images = images.to(device)
-        lavels = labels.to(device)
+        labels = labels.to(device)
         output = ViT(images)
         loss = criterion(output[0], labels)
         loss.backward()
@@ -137,7 +137,7 @@ for epoch in range(num_epochs):
 
 #Testing Loop
 
-ViT.state_dict(torch.load(f"vit_{ViT_dataset}.pt", weights_only=True, map_location=device))
+ViT.load_state_dict(torch.load(f"vit_{ViT_dataset}.pt", weights_only=True, map_location=device))
 ViT.eval()
 with torch.no_grad():
     for images, labels in test_loader:
