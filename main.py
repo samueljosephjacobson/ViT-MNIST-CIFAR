@@ -7,6 +7,7 @@ from torchvision import datasets, transforms
 import torchmetrics
 from model import VisionTransformer
 import os
+from matplotlib.ticker import MaxNLocator
 
 # Choose what dataset to use for VisionTransformer
 ViT_dataset = "MNIST"
@@ -176,6 +177,9 @@ ax2.set_xlabel("Epochs")
 
 ax1.set_ylabel("Loss")
 ax2.set_ylabel("Accuracy")
+
+ax1.xaxis.set_major_locator(MaxNLocator(integer=True))
+ax2.xaxis.set_major_locator(MaxNLocator(integer=True))
 
 ax1.legend()
 
