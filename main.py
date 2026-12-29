@@ -52,6 +52,8 @@ if torch.cuda.is_available(): device = torch.device('cuda')
 else: device = torch.device('cpu')
 print(f"Using {device}")
 
+# Prepare output folder
+os.makedirs(f"outputs", exist_ok=True)
 # Creates datasets based on ViT_dataset, with a folder name for the dataset name.
 fulltrain_dataset = cfg["data"](ViT_dataset, train = True, download = True, transform = transforms.ToTensor())
 test_dataset = cfg["data"](ViT_dataset, train = False, download = True, transform = transforms.ToTensor())
@@ -156,6 +158,10 @@ with torch.no_grad():
 
 print(f"Test accuracy: {test_accuracy.item()}")
 
+# Saving Data as numpy arrays
+np.savez(f"outputs/train_val_list_{ViT_dataset}.npz", train_loss=np.array(train_loss_list),
+val_loss = np.array(val_loss_list), val_acc = np.array(val_accuracy_list), test_acc = test_accuracy.item())
+
 # Graphing Training & Validation Loss on one graph, another graph with validation accuracy
 fig, (ax1, ax2) = plt.subplots(figsize=(10, 4), nrows=1, ncols=2, layout="constrained")
 ax1.plot(range(1, len(train_loss_list)+1), train_loss_list, label = "Training Loss")
@@ -173,6 +179,5 @@ ax2.set_ylabel("Accuracy")
 
 ax1.legend()
 
-os.makedirs(f"outputs", exist_ok=True)
 fig.savefig(f'outputs/Training_Curves_{ViT_dataset}.png', dpi=200)
 plt.show()
