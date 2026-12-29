@@ -94,8 +94,8 @@ val_accuracy_list = []
 metric = torchmetrics.Accuracy(task='multiclass', num_classes=10).to(device)
 
 # Epoch loop
+last_best = 0 # Keeps track of how many Epochs have passed since a better model
 for epoch in range(num_epochs):
-    
     # Training Loop
     ViT.train()
     training_loss = 0.0
@@ -132,8 +132,13 @@ for epoch in range(num_epochs):
     if best_accuracy < val_accuracy:
         torch.save(ViT.state_dict(), f"vit_{ViT_dataset}.pt")
         best_accuracy = val_accuracy
+        last_best = 0
+    else: last_best += 1
+
+    if last_best >= 10: #If there hasn't been a better model for 10 epochs, leaves for loop.
+        break
             
-    print(f"train loss: {train_loss:.4f}, val loss: {val_loss:.4f}, val accuracy: {val_accuracy:.4f}")
+    print(f"epoch: {epoch + 1}, train loss: {train_loss:.4f}, val loss: {val_loss:.4f}, val accuracy: {val_accuracy:.4f}")
 
 #Testing Loop
 
