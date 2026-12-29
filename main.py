@@ -149,3 +149,23 @@ with torch.no_grad():
     metric.reset()
 
 print(f"Test accuracy: {test_accuracy.item()}")
+
+# Graphing Training & Validation Loss on one graph, another graph with validation accuracy
+fig, (ax1, ax2) = plt.subplots(figsize=(10, 4), nrows=1, ncols=2, layout="constrained")
+ax1.plot(range(1, num_epochs+1), train_loss_list, label = "Training Loss")
+ax1.plot(range(1, num_epochs+1), val_loss_list, label = "Validation Loss")
+ax2.plot(range(1, num_epochs+1), val_accuracy_list)
+
+ax1.set_title("Training and Validation Loss")
+ax2.set_title("Validation Accuracy")
+
+ax1.set_xlabel("Epochs")
+ax2.set_xlabel("Epochs")
+
+ax1.set_ylabel("Loss")
+ax2.set_ylabel("Accuracy")
+
+ax1.legend()
+
+fig.savefig(f'outputs/Training_Curves_{ViT_dataset}.png', dpi=200)
+plt.show()
