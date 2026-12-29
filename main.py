@@ -10,7 +10,7 @@ import os
 from matplotlib.ticker import MaxNLocator
 
 # Choose what dataset to use for VisionTransformer
-ViT_dataset = "MNIST"
+ViT_dataset = "CIFAR"
 assert ((ViT_dataset == "MNIST") or (ViT_dataset == "CIFAR")), "Dataset must be CIFAR or MNIST"
 
 # Overfit Test
