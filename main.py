@@ -6,6 +6,7 @@ from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
 import torchmetrics
 from model import VisionTransformer
+import os
 
 # Choose what dataset to use for VisionTransformer
 ViT_dataset = "MNIST"
@@ -135,13 +136,13 @@ for epoch in range(num_epochs):
         last_best = 0
     else: last_best += 1
 
+    print(f"epoch: {epoch + 1}, train loss: {train_loss:.4f}, val loss: {val_loss:.4f}, val accuracy: {val_accuracy:.4f}")
+    
+
     if last_best >= 10: #If there hasn't been a better model for 10 epochs, leaves for loop.
         break
             
-    print(f"epoch: {epoch + 1}, train loss: {train_loss:.4f}, val loss: {val_loss:.4f}, val accuracy: {val_accuracy:.4f}")
-
 #Testing Loop
-
 ViT.load_state_dict(torch.load(f"vit_{ViT_dataset}.pt", weights_only=True, map_location=device))
 ViT.eval()
 with torch.no_grad():
@@ -157,9 +158,9 @@ print(f"Test accuracy: {test_accuracy.item()}")
 
 # Graphing Training & Validation Loss on one graph, another graph with validation accuracy
 fig, (ax1, ax2) = plt.subplots(figsize=(10, 4), nrows=1, ncols=2, layout="constrained")
-ax1.plot(range(1, num_epochs+1), train_loss_list, label = "Training Loss")
-ax1.plot(range(1, num_epochs+1), val_loss_list, label = "Validation Loss")
-ax2.plot(range(1, num_epochs+1), val_accuracy_list)
+ax1.plot(range(1, len(train_loss_list)+1), train_loss_list, label = "Training Loss")
+ax1.plot(range(1, len(val_loss_list)+1), val_loss_list, label = "Validation Loss")
+ax2.plot(range(1, len(val_accuracy_list)+1), val_accuracy_list)
 
 ax1.set_title("Training and Validation Loss")
 ax2.set_title("Validation Accuracy")
@@ -172,5 +173,6 @@ ax2.set_ylabel("Accuracy")
 
 ax1.legend()
 
+os.makedirs(f"outputs", exist_ok=True)
 fig.savefig(f'outputs/Training_Curves_{ViT_dataset}.png', dpi=200)
 plt.show()
