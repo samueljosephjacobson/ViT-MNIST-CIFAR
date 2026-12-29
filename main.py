@@ -20,7 +20,7 @@ overfit_test = False
 #Hyperparameters
 learning_rate = 0.001
 decay_adamw = 0.05
-num_epochs = 20
+num_epochs = 50
 dimension_model = 256
 heads = 8
 blocks = 6
