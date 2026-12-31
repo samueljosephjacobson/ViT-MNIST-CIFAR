@@ -2,8 +2,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader, random_split, Dataset
 from torchvision import datasets, transforms
+from torchvision.transforms import v2
 import torchmetrics
 from model import VisionTransformer
 import os
@@ -16,6 +17,8 @@ assert ((ViT_dataset == "MNIST") or (ViT_dataset == "CIFAR")), "Dataset must be 
 # Overfit Test
 overfit_test = False
 
+# Image Augmentation Setting
+img_aug = True
 
 #Hyperparameters
 learning_rate = 0.001
@@ -55,6 +58,22 @@ print(f"Using {device}")
 
 # Prepare output folder
 os.makedirs(f"outputs", exist_ok=True)
+
+# For transforming datasets only after random_split to ensure only training is augmented
+
+class TransformDataset(Dataset):
+    def __init__(self, base_dataset, transform):
+        self.base_dataset = base_dataset
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.base_dataset)
+
+    def __getitem__(self, index):
+        x, y = self.base_dataset[index]
+        x = self.transform(x)
+        return x, y
+
 # Creates datasets based on ViT_dataset, with a folder name for the dataset name.
 fulltrain_dataset = cfg["data"](ViT_dataset, train = True, download = True, transform = transforms.ToTensor())
 test_dataset = cfg["data"](ViT_dataset, train = False, download = True, transform = transforms.ToTensor())
