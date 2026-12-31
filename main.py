@@ -24,7 +24,7 @@ if img_aug:
 #Hyperparameters
 learning_rate = 0.001
 decay_adamw = 0.05
-num_epochs = 50
+num_epochs = 400
 dimension_model = 256
 heads = 8
 blocks = 6
