@@ -17,9 +17,10 @@ assert ((ViT_dataset == "MNIST") or (ViT_dataset == "CIFAR")), "Dataset must be 
 # Overfit Test
 overfit_test = False
 
-# Image Augmentation Setting
+# Image Augmentation Setting (For CIFAR-10 only)
 img_aug = True
-
+if img_aug:
+    assert ViT_dataset == "CIFAR", "Image Augmentation only for CIFAR"
 #Hyperparameters
 learning_rate = 0.001
 decay_adamw = 0.05
@@ -74,11 +75,26 @@ class TransformDataset(Dataset):
         x = self.transform(x)
         return x, y
 
+# Functions for transformations
+aug_transform = v2.Compose([
+    v2.ToImage(),
+    v2.RandomCrop(size=32, padding=3),
+    v2.RandomHorizontalFlip(p=0.5),
+    v2.ToDtype(torch.float32, scale=True)
+])
+
+val_no_aug = v2.Compose([
+    v2.ToImage(),
+    v2.ToDtype(torch.float32, scale=True)
+])
+
 # Creates datasets based on ViT_dataset, with a folder name for the dataset name.
-fulltrain_dataset = cfg["data"](ViT_dataset, train = True, download = True, transform = transforms.ToTensor())
-test_dataset = cfg["data"](ViT_dataset, train = False, download = True, transform = transforms.ToTensor())
+fulltrain_dataset = cfg["data"](ViT_dataset, train = True, download = True, transform = None)
+test_dataset = cfg["data"](ViT_dataset, train = False, download = True, transform = val_no_aug)
 train_dataset, val_dataset = random_split(fulltrain_dataset, [cfg["train_split"], cfg["val_split"]], generator=torch.Generator().manual_seed(20))
 
+train_dataset = TransformDataset(train_dataset, aug_transform) if img_aug else TransformDataset(train_dataset, val_no_aug)
+val_dataset = TransformDataset(val_dataset, val_no_aug)
 #Dataloaders for datasets
 train_loader = DataLoader(train_dataset, batch_size=100, shuffle=True)
 val_loader = DataLoader(val_dataset, batch_size = 100, shuffle=False)
@@ -153,7 +169,7 @@ for epoch in range(num_epochs):
     metric.reset()
 
     if best_accuracy < val_accuracy:
-        torch.save(ViT.state_dict(), f"vit_{ViT_dataset}.pt")
+        torch.save(ViT.state_dict(), f"vit_{ViT_dataset}_imgaug_{img_aug}.pt")
         best_accuracy = val_accuracy
         last_best = 0
     else: last_best += 1
@@ -179,7 +195,7 @@ with torch.no_grad():
 print(f"Test accuracy: {test_accuracy.item()}")
 
 # Saving Data as numpy arrays
-np.savez(f"outputs/train_val_list_{ViT_dataset}.npz", train_loss=np.array(train_loss_list),
+np.savez(f"outputs/train_val_list_{ViT_dataset}_imgaug_{img_aug}.npz", train_loss=np.array(train_loss_list),
 val_loss = np.array(val_loss_list), val_acc = np.array(val_accuracy_list), test_acc = test_accuracy.item())
 
 # Graphing Training & Validation Loss on one graph, another graph with validation accuracy
@@ -202,5 +218,5 @@ ax2.xaxis.set_major_locator(MaxNLocator(integer=True))
 
 ax1.legend()
 
-fig.savefig(f'outputs/Training_Curves_{ViT_dataset}.png', dpi=200)
+fig.savefig(f'outputs/Training_Curves_{ViT_dataset}_imgaug_{img_aug}.png', dpi=200)
 plt.show()
