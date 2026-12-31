@@ -181,7 +181,7 @@ for epoch in range(num_epochs):
         break
             
 #Testing Loop
-ViT.load_state_dict(torch.load(f"vit_{ViT_dataset}.pt", weights_only=True, map_location=device))
+ViT.load_state_dict(torch.load(f"vit_{ViT_dataset}_imgaug_{img_aug}.pt", weights_only=True, map_location=device))
 ViT.eval()
 with torch.no_grad():
     for images, labels in test_loader:
